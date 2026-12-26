@@ -1,0 +1,10 @@
+{
+    "recommendations": [
+        "clice-io.clice",
+        "vadimcn.vscode-lldb",
+        "tamasfe.even-better-toml"
+    ],
+    "unwantedRecommendations": [
+        "llvm-vs-code-extensions.vscode-clangd"
+    ]
+}

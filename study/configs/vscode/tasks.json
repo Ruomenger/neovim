@@ -1,0 +1,113 @@
+{
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "label": "build: Neovim (Debug 增量编译)",
+            "type": "shell",
+            "command": "/opt/homebrew/bin/cmake",
+            "args": [
+                "--build",
+                "build"
+            ],
+            "options": {
+                "cwd": "${workspaceFolder}"
+            },
+            "group": {
+                "kind": "build",
+                "isDefault": true
+            },
+            "problemMatcher": [
+                "$gcc"
+            ]
+        },
+        {
+            "label": "debug: 准备调试环境（清 socket + 增量编译）",
+            "type": "shell",
+            "command": "rm -f /tmp/nvim-debug.sock && /opt/homebrew/bin/cmake --build build",
+            "options": {
+                "cwd": "${workspaceFolder}"
+            },
+            "problemMatcher": [
+                "$gcc"
+            ]
+        },
+        {
+            "label": "ui: 连接调试中的 Headless Nvim (--remote-ui)",
+            "type": "shell",
+            "command": "${workspaceFolder}/build/bin/nvim",
+            "args": [
+                "--server",
+                "/tmp/nvim-debug.sock",
+                "--remote-ui"
+            ],
+            "options": {
+                "cwd": "${workspaceFolder}"
+            },
+            "presentation": {
+                "echo": true,
+                "reveal": "always",
+                "focus": true,
+                "panel": "dedicated"
+            },
+            "problemMatcher": []
+        },
+        {
+            "label": "run: 启动本地 Debug Nvim (--clean 纯原生)",
+            "type": "shell",
+            "command": "${workspaceFolder}/build/bin/nvim",
+            "args": [
+                "--clean",
+                "--luamod-dev",
+                "--cmd",
+                "set rtp+=${workspaceFolder}/build/runtime"
+            ],
+            "options": {
+                "cwd": "${workspaceFolder}",
+                "env": {
+                    "VIMRUNTIME": "${workspaceFolder}/runtime"
+                }
+            },
+            "presentation": {
+                "echo": true,
+                "reveal": "always",
+                "focus": true,
+                "panel": "dedicated"
+            },
+            "problemMatcher": []
+        },
+        {
+            "label": "test: 运行指定功能测试 (functionaltest)",
+            "type": "shell",
+            "command": "make",
+            "args": [
+                "functionaltest",
+                "TEST_FILE=${input:testFile}"
+            ],
+            "options": {
+                "cwd": "${workspaceFolder}"
+            },
+            "group": "test",
+            "problemMatcher": []
+        },
+        {
+            "label": "clice: 预构建离线索引 (clice index)",
+            "type": "shell",
+            "command": "$HOME/local/bin/clice",
+            "args": [
+                "index"
+            ],
+            "options": {
+                "cwd": "${workspaceFolder}"
+            },
+            "problemMatcher": []
+        }
+    ],
+    "inputs": [
+        {
+            "id": "testFile",
+            "type": "promptString",
+            "description": "要运行的功能测试文件相对路径",
+            "default": "test/functional/example_spec.lua"
+        }
+    ]
+}

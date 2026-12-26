@@ -1,0 +1,35 @@
+{
+    // === clice 语言服务器配置 ===
+    "clice.enable": true,
+    "clice.executable": "$HOME/local/bin/clice",
+
+    // === 禁用冲突的 C/C++ 扩展与 CMake 自动重配 ===
+    // 避免 vscode-clangd 与 clice 同时启动双份索引和重复提示
+    "clangd.enable": false,
+    // 禁用 cpptools 的 IntelliSense（仅保留基础调试辅助，实际调试走 CodeLLDB）
+    "C_Cpp.intelliSenseEngine": "disabled",
+    "C_Cpp.autocomplete": "disabled",
+    "C_Cpp.errorSquiggles": "disabled",
+    // 禁止 CMake Tools 打开目录时擅自重跑 cmake 覆盖 Makefile 维护的 build/.deps 配置
+    "cmake.configureOnOpen": false,
+
+    // === Neovim 纯 C 源码阅读与编辑器行为 ===
+    "files.associations": {
+        "*.h": "c"
+    },
+    "[c]": {
+        "editor.defaultFormatter": "clice-io.clice"
+    },
+
+    // === 搜索与文件监听降噪（保留 Go to Definition 跳入 build/*.generated.h 与 .deps/usr/include） ===
+    "search.exclude": {
+        "**/.clice": true,
+        "**/.deps/build": true,
+        "**/build/CMakeFiles": true
+    },
+    "files.watcherExclude": {
+        "**/.clice/**": true,
+        "**/.deps/**": true,
+        "**/build/**": true
+    }
+}

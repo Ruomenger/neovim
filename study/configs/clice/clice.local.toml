@@ -1,0 +1,44 @@
+#:schema https://docs.clice.io/clice-config.schema.json
+
+# Neovim 源码阅读与调试本地 clice 配置（.clice/.gitignore 默认忽略本文件，不污染 git status）
+poll_seconds = 30
+
+[workers]
+foreground = 2
+background = "auto"
+max = "auto"
+background_delay_ms = 2000
+
+[diagnostics]
+# Neovim 仓库根目录的 .clang-tidy 开启了 Checks: * 与 WarningsAsErrors: '*'，
+# 并用自然语言句子模拟注释；阅读/调试改码时开启 clang-tidy 会产生大量将警告视为错误的干扰，因此默认关闭。
+# 若需手动跑检查可使用命令行 `clice lint` 或临时改为 true。
+clang_tidy = false
+
+[documentation]
+# Neovim C 源码统一采用 Doxygen 风格注释（/// @param / @return）
+format = "doxygen"
+
+[hover]
+show_aka = true
+layout = true
+
+# 1. 第三方捆绑依赖（libuv / luajit / treesitter 等）：跳过函数体解析与后台独立索引，仅在跳转头文件时按需服务
+[[rules]]
+patterns = [".deps/**"]
+skip_function_body = true
+background_index = false
+lint = false
+format = false
+
+# 2. CMake 构建期自动生成的头文件（build/src/nvim/auto/*.generated.h、build/include/*.generated.h）：
+#    它们大多非自包含（non-self-contained），由包含它们的 src/nvim/*.c 提供编译上下文，无需单独后台索引或格式化
+[[rules]]
+patterns = ["build/**"]
+background_index = false
+lint = false
+format = false
+
+# 3. 项目主规则：显式绑定 Debug 构建生成的编译数据库 build/compile_commands.json
+[[rules]]
+compile_commands = ["build"]

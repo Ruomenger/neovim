@@ -1,0 +1,96 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "(CodeLLDB) Launch Nvim 核心 (--headless --clean，可断 main 启动链)",
+            "type": "lldb",
+            "request": "launch",
+            "program": "${workspaceFolder}/build/bin/nvim",
+            "args": [
+                "--headless",
+                "--clean",
+                "--luamod-dev",
+                "--cmd",
+                "set rtp+=${workspaceFolder}/build/runtime",
+                "--listen",
+                "/tmp/nvim-debug.sock"
+            ],
+            "cwd": "${workspaceFolder}",
+            "env": {
+                "VIMRUNTIME": "${workspaceFolder}/runtime"
+            },
+            "preLaunchTask": "debug: 准备调试环境（清 socket + 增量编译）",
+            "relativePathBase": "${workspaceFolder}"
+        },
+        {
+            "name": "(CodeLLDB) Launch Nvim 核心 (加载个人 $HOME/.config/nvim --listen)",
+            "type": "lldb",
+            "request": "launch",
+            "program": "${workspaceFolder}/build/bin/nvim",
+            "args": [
+                "--headless",
+                "--luamod-dev",
+                "--cmd",
+                "set rtp+=${workspaceFolder}/build/runtime",
+                "--listen",
+                "/tmp/nvim-debug.sock"
+            ],
+            "cwd": "${workspaceFolder}",
+            "env": {
+                "VIMRUNTIME": "${workspaceFolder}/runtime"
+            },
+            "preLaunchTask": "debug: 准备调试环境（清 socket + 增量编译）",
+            "relativePathBase": "${workspaceFolder}"
+        },
+        {
+            "name": "(CodeLLDB) Launch 单步执行单条 Ex 命令后退出 (+cmd)",
+            "type": "lldb",
+            "request": "launch",
+            "program": "${workspaceFolder}/build/bin/nvim",
+            "args": [
+                "--headless",
+                "--clean",
+                "--luamod-dev",
+                "--cmd",
+                "set rtp+=${workspaceFolder}/build/runtime",
+                "+${input:nvimExCmd}",
+                "+qa"
+            ],
+            "cwd": "${workspaceFolder}",
+            "env": {
+                "VIMRUNTIME": "${workspaceFolder}/runtime"
+            },
+            "preLaunchTask": "build: Neovim (Debug 增量编译)",
+            "relativePathBase": "${workspaceFolder}"
+        },
+        {
+            "name": "(CodeLLDB) Attach Nvim 核心（选择进程）",
+            "type": "lldb",
+            "request": "attach",
+            "program": "${workspaceFolder}/build/bin/nvim",
+            "pid": "${command:pickMyProcess}",
+            "relativePathBase": "${workspaceFolder}"
+        },
+        {
+            "name": "(CodeLLDB) Attach Nvim 核心（输入 PID）",
+            "type": "lldb",
+            "request": "attach",
+            "program": "${workspaceFolder}/build/bin/nvim",
+            "pid": "${input:nvimCorePid}",
+            "relativePathBase": "${workspaceFolder}"
+        }
+    ],
+    "inputs": [
+        {
+            "id": "nvimCorePid",
+            "type": "promptString",
+            "description": "Nvim 核心 PID（在 Nvim 中执行 :echo getpid() 获取）"
+        },
+        {
+            "id": "nvimExCmd",
+            "type": "promptString",
+            "description": "启动后要单步跟踪执行的 Ex 命令（无需前缀冒号）",
+            "default": "help multicursor"
+        }
+    ]
+}
